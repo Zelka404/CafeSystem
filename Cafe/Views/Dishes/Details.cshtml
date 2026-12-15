@@ -1,0 +1,106 @@
+@model Dish
+@{
+    ViewData["Title"] = Model.Name;
+}
+<div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
+    <h1 class="h3 mb-0">@Model.Name</h1>
+    <span class="badge @BadgeStyles.For(Model.Status)">@DishStatusNames.Of(Model.Status)</span>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">Карточка блюда</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Категория</dt>
+                    <dd class="col-sm-7">@Model.Category</dd>
+                    <dt class="col-sm-5">Базовая цена</dt>
+                    <dd class="col-sm-7">@Model.BasePrice.ToString("N2") ₽</dd>
+                    <dt class="col-sm-5">Состояние</dt>
+                    <dd class="col-sm-7">@DishStatusNames.Of(Model.Status)</dd>
+                    <dt class="col-sm-5">Добавлено в справочник</dt>
+                    <dd class="col-sm-7">@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</dd>
+                </dl>
+
+                <hr />
+                <h2 class="h6 card-title">Допустимые переходы (диаграмма состояний блюда)</h2>
+                <div class="d-flex flex-wrap gap-2">
+                    @switch (Model.Status)
+                    {
+                        case DishStatus.New:
+                            <form method="post" asp-action="Activate" asp-route-id="@Model.DishId">
+                                <button type="submit" class="btn btn-primary btn-sm">Активировать</button>
+                            </form>
+                            break;
+                        case DishStatus.Available:
+                            
+                            <form method="post" asp-action="Archive" asp-route-id="@Model.DishId">
+                                <button type="submit" class="btn btn-danger btn-sm">Удалить из справочника</button>
+                            </form>
+                            break;
+                        case DishStatus.InMenu:
+                            <form method="post" asp-action="MarkOutOfStock" asp-route-id="@Model.DishId">
+                                <button type="submit" class="btn btn-primary btn-sm">Порции исчерпаны</button>
+                            </form>
+                            
+                            break;
+                        case DishStatus.OutOfStock:
+                            <form method="post" asp-action="Restock" asp-route-id="@Model.DishId">
+                                <button type="submit" class="btn btn-success btn-sm">Поступил запас</button>
+                            </form>
+                            <form method="post" asp-action="Archive" asp-route-id="@Model.DishId">
+                                <button type="submit" class="btn btn-danger btn-sm">Списать позицию</button>
+                            </form>
+                            break;
+                        case DishStatus.Archived:
+                            
+                            break;
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">В меню</h2>
+                @if (Model.SeasonalMenuItems is { Count: > 0 })
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm table-striped align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Меню</th>
+                                <th class="text-end">Цена на сезон, ₽</th>
+                                <th>Статус меню</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var mi in Model.SeasonalMenuItems)
+                            {
+                                <tr>
+                                    <td>@mi.Menu?.SeasonName</td>
+                                    <td class="text-end">@mi.Price.ToString("N2")</td>
+                                    <td>@(mi.Menu?.IsActive == true ? "активно" : "неактивно")</td>
+                                </tr>
+                            }
+                        </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="ink">Блюдо не включено ни в одно меню</p>
+                }
+
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <a asp-action="Edit" asp-route-id="@Model.DishId" class="btn btn-primary btn-sm">Изменить карточку</a>
+                    <a asp-action="Delete" asp-route-id="@Model.DishId" class="btn btn-outline-danger btn-sm">Удалить из базы</a>
+                    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">К справочнику</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

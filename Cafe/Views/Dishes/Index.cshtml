@@ -1,0 +1,76 @@
+@model List<Dish>
+@{
+    ViewData["Title"] = "Справочник блюд";
+    var categories = (List<string>)ViewBag.Categories;
+    var statusFilter = (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.StatusFilter;
+}
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">Справочник блюд</h1>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">Добавить блюдо</a>
+</div>
+
+<form asp-action="Index" method="get" class="row g-2 mb-3 align-items-end">
+    <div class="col-sm-4 col-lg-2">
+        <label class="form-label small ink mb-0" for="status">Состояние</label>
+        <select id="status" name="status" asp-items="statusFilter" class="form-select form-select-sm">
+        </select>
+    </div>
+    <div class="col-sm-4 col-lg-2">
+        <label class="form-label small ink mb-0" for="category">Категория</label>
+        <select id="category" name="category" class="form-select form-select-sm">
+            <option value="">Все</option>
+            @foreach (var c in categories)
+            {
+                <option value="@c" selected="@(ViewBag.Category is string cur && cur == c)">@c</option>
+            }
+        </select>
+    </div>
+    <div class="col-sm-4 col-lg-3">
+        <label class="form-label small ink mb-0" for="q">Поиск по названию</label>
+        <input id="q" name="q" value="@ViewBag.Q" class="form-control form-control-sm" placeholder="часть названия" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-sm btn-outline-primary">Применить</button>
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Сбросить</a>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th scope="col">Наименование</th>
+                <th scope="col">Категория</th>
+                <th scope="col" class="text-end">Базовая цена, ₽</th>
+                <th scope="col">Состояние</th>
+                <th scope="col">Добавлено</th>
+                <th scope="col" class="text-end">Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr>
+                    <td colspan="6" class="text-center ink">Ничего не найдено</td>
+                </tr>
+            }
+            @foreach (var d in Model)
+            {
+                <tr>
+                    <td><a asp-action="Details" asp-route-id="@d.DishId">@d.Name</a></td>
+                    <td>@d.Category</td>
+                    <td class="text-end">@d.BasePrice.ToString("N2")</td>
+                    <td><span class="badge @BadgeStyles.For(d.Status)">@DishStatusNames.Of(d.Status)</span></td>
+                    <td class="text-nowrap">@d.CreatedAt.ToString("dd.MM.yyyy")</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Details" asp-route-id="@d.DishId" class="btn btn-sm btn-outline-primary">Открыть</a>
+                        <a asp-action="Edit" asp-route-id="@d.DishId" class="btn btn-sm btn-outline-secondary">Изменить</a>
+                        <a asp-action="Delete" asp-route-id="@d.DishId" class="btn btn-sm btn-outline-danger">Удалить</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

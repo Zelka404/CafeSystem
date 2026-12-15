@@ -1,0 +1,48 @@
+@model DishFormViewModel
+@{
+    ViewData["Title"] = "Изменение блюда";
+    var statuses = (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Statuses;
+}
+<h1 class="h3 mb-1">Изменение карточки блюда</h1>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form asp-action="Edit" asp-route-id="@Model.DishId" method="post">
+                    <input type="hidden" asp-for="DishId" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control" />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Category" class="form-label"></label>
+                        <select asp-for="Category" asp-items="new Microsoft.AspNetCore.Mvc.Rendering.SelectList(DishFormViewModel.Categories)"
+                                class="form-select"></select>
+                        <span asp-validation-for="Category" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="BasePrice" class="form-label"></label>
+                        <input asp-for="BasePrice" class="form-control" type="number" step="0.01" min="0.01"
+                               value="@Model.BasePrice.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" />
+                        <span asp-validation-for="BasePrice" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Status" class="form-label"></label>
+                        <select asp-for="Status" asp-items="statuses" class="form-select"></select>
+                        <span asp-validation-for="Status" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                    <a asp-action="Details" asp-route-id="@Model.DishId" class="btn btn-outline-secondary">Отмена</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

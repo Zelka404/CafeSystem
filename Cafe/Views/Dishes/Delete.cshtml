@@ -1,0 +1,32 @@
+@model Dish
+@{
+    ViewData["Title"] = "Удаление блюда";
+}
+<h1 class="h3 mb-3">Удаление карточки блюда</h1>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card border-danger shadow-sm">
+            <div class="card-body">
+                <p class="card-text">
+                    Удалить из базы данных блюдо <b>@Model.Name</b>?
+                </p>
+                <dl class="row mb-2 small">
+                    <dt class="col-sm-5">Категория</dt>
+                    <dd class="col-sm-7">@Model.Category</dd>
+                    <dt class="col-sm-5">Базовая цена</dt>
+                    <dd class="col-sm-7">@Model.BasePrice.ToString("N2") ₽</dd>
+                </dl>
+                <p class="ink small">
+                    Удаление возможно, только если блюдо не фигурирует в заказах.
+                    Если заказы есть – воспользуйтесь архивацией
+                </p>
+                <form method="post" asp-action="Delete">
+                    <input type="hidden" name="id" value="@Model.DishId" />
+                    <button type="submit" class="btn btn-danger">Удалить</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Отмена</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
