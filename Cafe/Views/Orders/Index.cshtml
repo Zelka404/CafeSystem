@@ -1,0 +1,63 @@
+@model List<Order>
+@{
+    ViewData["Title"] = "Заказы";
+}
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">Заказы</h1>
+    </div>
+    <a asp-action="Create" class="btn btn-success">Оформить заказ</a>
+</div>
+
+<div class="btn-group flex-wrap mb-3" role="group" aria-label="Фильтр по состоянию">
+    <a asp-action="Index" class="btn btn-sm @(ViewBag.Status == null ? "btn-primary" : "btn-outline-primary")">Все</a>
+    @foreach (var (st, name) in OrderStatusNames.Names)
+    {
+        <a asp-action="Index" asp-route-status="@((int)st)"
+           class="btn btn-sm @(ViewBag.Status is OrderStatus cur && cur == st ? "btn-primary" : "btn-outline-primary")">@name</a>
+    }
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th scope="col">№</th>
+                <th scope="col">Дата и время</th>
+                <th scope="col">Кассир</th>
+                <th scope="col">Карта</th>
+                <th scope="col">Состояние</th>
+                <th scope="col" class="text-end">Итого, ₽</th>
+                <th scope="col" class="text-end">Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr>
+                    <td colspan="7" class="text-center ink">Заказов нет</td>
+                </tr>
+            }
+            @foreach (var o in Model)
+            {
+                <tr>
+                    <td><a asp-action="Details" asp-route-id="@o.OrderId">№ @o.OrderId</a></td>
+                    <td class="text-nowrap">@o.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@o.Cashier?.FullName</td>
+                    <td>@(o.Card != null ? "№ " + o.Card.Number : "–")</td>
+                    <td><span class="badge @BadgeStyles.For(o.Status)">@OrderStatusNames.Of(o.Status)</span></td>
+                    <td class="text-end">@(o.Subtotal == 0 ? "—" : o.TotalAmount.ToString("N2"))</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Details" asp-route-id="@o.OrderId" class="btn btn-sm btn-outline-primary">Открыть</a>
+                        @if (o.Status is OrderStatus.Paid or OrderStatus.InCooking or OrderStatus.Ready or OrderStatus.IssuedAndClosed)
+                        {
+                            <a asp-action="Receipt" asp-route-id="@o.OrderId" class="btn btn-sm btn-outline-secondary">Чек</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+

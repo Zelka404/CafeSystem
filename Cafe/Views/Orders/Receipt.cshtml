@@ -1,0 +1,80 @@
+@model Order
+@{
+    ViewData["Title"] = "Чек заказа № " + Model.OrderId;
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Чек заказа № @Model.OrderId</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="receipt-page bg-body-tertiary">
+    <div class="container py-4 d-flex justify-content-center">
+        <div class="receipt bg-white shadow-sm">
+            <div class="text-center">
+                <div class="fw-bold fs-5">ИС «Кафе»</div>
+                <div class="ink small">кассовый чек</div>
+            </div>
+            <hr class="my-2" />
+            <div class="d-flex justify-content-between small">
+                <span>Заказ №</span><span>@Model.OrderId</span>
+            </div>
+            <div class="d-flex justify-content-between small">
+                <span>Дата</span><span>@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span>
+            </div>
+            <div class="d-flex justify-content-between small">
+                <span>Кассир</span><span>@Model.Cashier?.FullName</span>
+            </div>
+            <hr class="my-2" />
+
+            <table class="table table-sm mb-0 receipt-table">
+                <thead>
+                    <tr>
+                        <th>Блюдо</th>
+                        <th class="text-end">×</th>
+                        <th class="text-end">Цена, ₽</th>
+                        <th class="text-end">Сумма, ₽</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var i in Model.Items)
+                    {
+                        <tr>
+                            <td>@i.Dish?.Name</td>
+                            <td class="text-end">@i.Quantity</td>
+                            <td class="text-end">@i.PricePerUnit.ToString("N2")</td>
+                            <td class="text-end">@i.GetSubtotal().ToString("N2")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <hr class="my-2" />
+            <div class="d-flex justify-content-between small">
+                <span>Сумма без скидки</span><span>@Model.Subtotal.ToString("N2") ₽</span>
+            </div>
+            @if (Model.DiscountPercent > 0)
+            {
+                <div class="d-flex justify-content-between small">
+                    <span>Скидка по карте</span>
+                    <span>@Model.DiscountPercent.ToString("0.#") %</span>
+                </div>
+            }
+            <div class="d-flex justify-content-between fs-6 fw-bold border-top pt-2 mt-2">
+                <span>ИТОГ</span><span>@Model.TotalAmount.ToString("N2") ₽</span>
+            </div>
+
+            <p class="text-center small ink mt-3 mb-0">Спасибо за визит! Приятного аппетита!</p>
+        </div>
+    </div>
+
+    <div class="container no-print d-flex justify-content-center gap-2 pb-4">
+        <a asp-controller="Orders" asp-action="Details" asp-route-id="@Model.OrderId" class="btn btn-primary btn-sm">К заказу</a>
+        <button type="button" class="btn btn-success btn-sm" onclick="window.print()">Печать чека</button>
+    </div>
+</body>
+</html>

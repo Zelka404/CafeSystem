@@ -1,0 +1,153 @@
+@model Order
+@{
+    ViewData["Title"] = "Заказ № " + Model.OrderId;
+}
+<div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
+    <h1 class="h3 mb-0">Заказ № @Model.OrderId</h1>
+    <span class="badge @BadgeStyles.For(Model.Status)">@OrderStatusNames.Of(Model.Status)</span>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">Состав заказа</h2>
+                @if (Model.Items.Count == 0)
+                {
+                    <p class="ink">Позиции не выбраны</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm table-striped align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Блюдо</th>
+                                <th class="text-end">Кол-во</th>
+                                <th class="text-end">Цена за единицу, ₽</th>
+                                <th class="text-end">Сумма, ₽</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var i in Model.Items)
+                            {
+                                <tr>
+                                    <td>@i.Dish?.Name</td>
+                                    <td class="text-end">@i.Quantity</td>
+                                    <td class="text-end">@i.PricePerUnit.ToString("N2")</td>
+                                    <td class="text-end">@i.GetSubtotal().ToString("N2")</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                        @if (Model.Status == OrderStatus.New || (Model.Status == OrderStatus.Cancelled && Model.Subtotal == 0))
+                        {
+                            <tr><td colspan="4">Стоимость ещё не рассчитана</td></tr>
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="3"><b>Сумма без скидки</b></td>
+                                <td class="text-end"><b>@Model.Subtotal.ToString("N2")</b></td>
+                            </tr>
+                            <tr>
+                                <td colspan="3">Скидка по карте</td>
+                                <td class="text-end">@Model.DiscountPercent.ToString("0.#") %</td>
+                            </tr>
+                            <tr class="table-secondary">
+                                <td colspan="3"><b>Итоговая стоимость</b></td>
+                                <td class="text-end"><b>@Model.TotalAmount.ToString("N2") ₽</b></td>
+                            </tr>
+                        }
+                        </tfoot>
+                        </table>
+                    </div>
+                }
+
+                <dl class="row mb-0 mt-3">
+                    <dt class="col-sm-6">Дата и время создания</dt>
+                    <dd class="col-sm-6">@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</dd>
+                    <dt class="col-sm-6">Кассир</dt>
+                    <dd class="col-sm-6">
+                        @Model.Cashier?.FullName@(string.IsNullOrEmpty(Model.Cashier?.CashRegisterNumber) ? "" : $", касса № {Model.Cashier.CashRegisterNumber}")
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <h2 class="h5 card-title">Действия по заказу</h2>
+                <div class="d-flex flex-wrap gap-2">
+                    @switch (Model.Status)
+                    {
+                        case OrderStatus.New:
+                            <form method="post" asp-action="Calculate" asp-route-id="@Model.OrderId">
+                                <button type="submit" class="btn btn-success">Рассчитать стоимость</button>
+                            </form>
+                            <a asp-action="Create" class="btn btn-outline-primary">Новый заказ</a>
+                            <form method="post" asp-action="Cancel" asp-route-id="@Model.OrderId">
+                                <button type="submit" class="btn btn-outline-danger">Отменить заказ</button>
+                            </form>
+                            break;
+                        case OrderStatus.Calculated:
+                            <form method="post" asp-action="Pay" asp-route-id="@Model.OrderId">
+                                <button type="submit" class="btn btn-success">Принять оплату</button>
+                            </form>
+                            <form method="post" asp-action="Cancel" asp-route-id="@Model.OrderId">
+                                <button type="submit" class="btn btn-outline-danger">Отменить заказ</button>
+                            </form>
+                            break;
+                        case OrderStatus.Paid:
+                            <a asp-action="Receipt" asp-route-id="@Model.OrderId" class="btn btn-outline-primary">Показать чек</a>
+                            <form method="post" asp-action="StartCooking" asp-route-id="@Model.OrderId">
+                                <button type="submit" class="btn btn-primary">Передать на кухню</button>
+                            </form>
+                            break;
+                        case OrderStatus.InCooking:
+                            <form method="post" asp-action="MarkReady" asp-route-id="@Model.OrderId">
+                                <button type="submit" class="btn btn-primary">Блюда готовы</button>
+                            </form>
+                            break;
+                        case OrderStatus.Ready:
+                            <form method="post" asp-action="Issue" asp-route-id="@Model.OrderId">
+                                <button type="submit" class="btn btn-success">Выдать посетителю</button>
+                            </form>
+                            break;
+                        case OrderStatus.IssuedAndClosed:
+                            
+                            <a asp-action="Receipt" asp-route-id="@Model.OrderId" class="btn btn-outline-primary">Чек</a>
+                            break;
+                        case OrderStatus.Cancelled:
+                            <a asp-action="Create" class="btn btn-primary">Новый заказ</a>
+                            
+                            break;
+                    }
+                </div>
+            </div>
+        </div>
+
+        @if (Model.Status is OrderStatus.New or OrderStatus.Calculated)
+        {
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 card-title">Скидочная карта</h2>
+                    <form method="post" asp-action="ApplyCard" asp-route-id="@Model.OrderId">
+                        <div class="mb-3">
+                            <label for="cardNumber" class="form-label">Номер скидочной карты</label>
+                            <input type="text" id="cardNumber" name="CardNumber" class="form-control"
+                                   inputmode="numeric" placeholder="например, 1002" autocomplete="off" required />
+                            
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm">Применить карту</button>
+                    </form>
+                </div>
+            </div>
+        }
+
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm mt-3">К списку заказов</a>
+    </div>
+</div>
+
