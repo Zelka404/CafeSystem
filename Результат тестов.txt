@@ -1,0 +1,15 @@
+Debug
+  Cafe -> Cafe\Cafe\bin\Debug\net10.0\Cafe.dll
+  Cafe.Tests -> Cafe\Cafe.Tests\bin\Debug\net10.0\Cafe.Tests.dll
+Тестовый запуск для Cafe\Cafe.Tests\bin\Debug\net10.0\Cafe.Tests.dll (.NETCoreApp,Version=v10.0)
+Общее количество тестовых файлов (1), соответствующих указанному шаблону.
+
+Пройден!   : не пройдено     0, пройдено    40, пропущено     0, всего    40, длительность 16 s. - Cafe.Tests.dll (net10.0)
+
+Release
+  Cafe -> Cafe\Cafe\bin\Release\net10.0\Cafe.dll
+  Cafe.Tests -> Cafe\Cafe.Tests\bin\Release\net10.0\Cafe.Tests.dll
+Тестовый запуск для Cafe\Cafe.Tests\bin\Release\net10.0\Cafe.Tests.dll (.NETCoreApp,Version=v10.0)
+Общее количество тестовых файлов (1), соответствующих указанному шаблону.
+
+Пройден!   : не пройдено     0, пройдено    40, пропущено     0, всего    40, длительность 12 s. - Cafe.Tests.dll (net10.0)
