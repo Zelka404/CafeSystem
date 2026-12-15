@@ -1,0 +1,75 @@
+/* ИС «Кафе» — стили сайта поверх Bootstrap 5 (по образцу стандартного
+   шаблона ASP.NET Core MVC) */
+html {
+    font-size: 14px;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+.btn:focus, .btn:active:focus,
+.btn-link.nav-link:focus, .btn-link.nav-link:active:focus {
+    box-shadow: none;
+}
+
+/* Длинные e-mail/пароли в <code> не растягивают карточку на узких экранах */
+code {
+    word-break: break-word;
+}
+
+/* Сводка ошибок формы: без маркеров списка (лишние «точки» перед сообщениями) */
+div[role="alert"] ul,
+.validation-summary-errors ul {
+    list-style: none;
+    padding-left: 0;
+    margin-bottom: 0;
+}
+
+/* Подвал — как в стандартном шаблоне */
+.footer {
+    position: static;
+    bottom: 0;
+    padding: 1rem 0;
+}
+
+/* Печатная форма чека */
+.receipt-page {
+    min-height: 100vh;
+}
+
+.receipt {
+    width: 21rem;
+    max-width: 100%;
+    padding: 1.25rem 1.5rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9rem;
+}
+
+.receipt .receipt-table th {
+    font-weight: 600;
+}
+
+@media print {
+    .no-print,
+    .navbar,
+    footer {
+        display: none !important;
+    }
+
+    .receipt-page {
+        background: #fff !important;
+    }
+
+    .receipt {
+        box-shadow: none !important;
+        width: 100%;
+    }
+}
+
+/* Скрытие «ёлочек» у числовых полей с малой шириной (кол-во порций) */
+input[type="number"].form-control-sm {
+    appearance: textfield;
+}
