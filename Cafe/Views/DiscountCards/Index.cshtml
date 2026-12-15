@@ -1,0 +1,42 @@
+@model List<DiscountCard>
+@{
+    ViewData["Title"] = "Скидочные карты";
+}
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">Скидочные карты постоянных клиентов</h1>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">Зарегистрировать карту</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th scope="col">Номер</th>
+                <th scope="col">Владелец</th>
+                <th scope="col" class="text-end">Скидка, %</th>
+                <th scope="col" class="text-end">Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr>
+                    <td colspan="4" class="text-center ink">Карты не зарегистрированы</td>
+                </tr>
+            }
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td><b>№ @c.Number</b></td>
+                    <td>@c.OwnerName</td>
+                    <td class="text-end">@c.DiscountPercent.ToString("0.#")</td>
+                    <td class="text-end">
+                        <a asp-action="Delete" asp-route-id="@c.DiscountCardId" class="btn btn-sm btn-outline-danger">Удалить</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
