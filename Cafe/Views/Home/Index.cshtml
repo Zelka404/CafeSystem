@@ -1,0 +1,175 @@
+@using Cafe.Models
+@{
+    ViewData["Title"] = "Главная";
+}
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+        <div>
+            <h1 class="h3 mb-1">Сводка по кафе</h1>
+        </div>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-3 row-cols-xl-5 g-3 mb-4">
+        <div class="col">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <div class="display-6 fw-semibold">@(ViewBag.DishCount)</div>
+                    <div class="ink small">Позиций в справочнике</div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <div class="display-6 fw-semibold">@(ViewBag.ActiveMenuItems)</div>
+                    <div class="ink small">Блюд в активном меню</div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <div class="display-6 fw-semibold">@(ViewBag.OrdersToday)</div>
+                    <div class="ink small">Заказов сегодня</div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <div class="display-6 fw-semibold">@(ViewBag.OpenOrders)</div>
+                    <div class="ink small">Заказов в работе</div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <div class="display-6 fw-semibold">@(ViewBag.Cards)</div>
+                    <div class="ink small">Скидочных карт</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h2 class="h5 card-title">Активное сезонное меню</h2>
+            @if (ViewBag.ActiveMenuName is string menuName)
+            {
+                <p class="fs-5 mb-3">@menuName <span class="badge text-bg-success">активно</span></p>
+            }
+            else
+            {
+                <p class="ink mb-3">Активного меню нет — сформируйте его в разделе «Сезонные меню»</p>
+            }
+            <div class="d-flex flex-wrap gap-2">
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-controller="Dishes" asp-action="Index" class="btn btn-primary">Блюда</a>
+                    <a asp-controller="Menus" asp-action="Index" class="btn btn-primary">Сезонные меню</a>
+                    <a asp-controller="DiscountCards" asp-action="Index" class="btn btn-primary">Карты</a>
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-primary">Новый сотрудник</a>
+                }
+                @if (User.IsInRole("Cashier"))
+                {
+                    <a asp-controller="Orders" asp-action="Create" class="btn btn-success">Оформить заказ</a>
+                    <a asp-controller="Orders" asp-action="Index" class="btn btn-primary">Список заказов</a>
+                }
+                <a asp-controller="Lookup" asp-action="Index" class="btn btn-outline-secondary">Проверить заказ посетителя</a>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    // Страница посетителя без входа: меню кафе с ценами
+    var seasonalItems = (List<SeasonalMenuItem>)ViewBag.SeasonalItems;
+    var permanentDishes = (List<Dish>)ViewBag.PermanentDishes;
+
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
+        <h1 class="h3 mb-0">Меню кафе</h1>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="Lookup" asp-action="Index" class="btn btn-success">Проверить заказ</a>
+            
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h2 class="h5 card-title">Постоянное меню</h2>
+                    @if (permanentDishes.Count == 0)
+                    {
+                        <p class="ink mb-0">Постоянных позиций в наличии нет</p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm table-striped align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Блюдо</th>
+                                        <th>Категория</th>
+                                        <th class="text-end">Цена, ₽</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var d in permanentDishes)
+                                    {
+                                        <tr>
+                                            <td>@d.Name</td>
+                                            <td>@d.Category</td>
+                                            <td class="text-end">@d.BasePrice.ToString("N2")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100 border-success">
+                <div class="card-body">
+                    <h2 class="h5 card-title">
+                        @(ViewBag.MenuName ?? "Сезонное меню")
+                    </h2>
+                    @if (seasonalItems.Count == 0)
+                    {
+                        <p class="ink mb-0">Сезонного меню сейчас нет</p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm table-striped align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Блюдо</th>
+                                        <th>Категория</th>
+                                        <th class="text-end">Цена, ₽</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var i in seasonalItems)
+                                    {
+                                        <tr>
+                                            <td>@i.Dish?.Name</td>
+                                            <td>@i.Dish?.Category</td>
+                                            <td class="text-end">@i.Price.ToString("N2")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+}
