@@ -1,0 +1,76 @@
+@model Order
+@{
+    ViewData["Title"] = "Заказ № " + Model.OrderId;
+}
+<div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
+    <h1 class="h3 mb-0">Заказ № @Model.OrderId</h1>
+    <span class="badge @BadgeStyles.For(Model.Status) fs-6">@OrderStatusNames.Of(Model.Status)</span>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        @if (Model.Items.Count == 0)
+        {
+            <p class="ink mb-0">Позиции не выбраны</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm table-striped align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Блюдо</th>
+                        <th class="text-end">Кол-во</th>
+                        <th class="text-end">Цена за единицу, ₽</th>
+                        <th class="text-end">Сумма, ₽</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var i in Model.Items)
+                    {
+                        <tr>
+                            <td>@i.Dish?.Name</td>
+                            <td class="text-end">@i.Quantity</td>
+                            <td class="text-end">@i.PricePerUnit.ToString("N2")</td>
+                            <td class="text-end">@i.GetSubtotal().ToString("N2")</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    @if (Model.Status == OrderStatus.New)
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center ink">Заказ ещё рассчитывается кассиром</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="3"><b>Сумма без скидки</b></td>
+                            <td class="text-end"><b>@Model.Subtotal.ToString("N2")</b></td>
+                        </tr>
+                        if (Model.DiscountPercent > 0)
+                        {
+                            <tr>
+                                <td colspan="3">Скидка по карте</td>
+                                <td class="text-end">@Model.DiscountPercent.ToString("0.#") %</td>
+                            </tr>
+                        }
+                        <tr class="table-secondary">
+                            <td colspan="3"><b>Итоговая стоимость</b></td>
+                            <td class="text-end"><b>@Model.TotalAmount.ToString("N2") ₽</b></td>
+                        </tr>
+                    }
+                </tfoot>
+                </table>
+            </div>
+        }
+
+        <dl class="row mb-0 mt-3">
+            <dt class="col-sm-6">Дата и время создания</dt>
+            <dd class="col-sm-6">@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</dd>
+        </dl>
+    </div>
+</div>
+
+<a asp-controller="Lookup" asp-action="Index" class="btn btn-outline-secondary btn-sm mt-3">Проверить другой заказ</a>
