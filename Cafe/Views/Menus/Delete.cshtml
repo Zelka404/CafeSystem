@@ -1,0 +1,27 @@
+@model SeasonalMenu
+@{
+    ViewData["Title"] = "Удаление меню";
+}
+<h1 class="h3 mb-3">Удаление сезонного меню</h1>
+
+<div class="row">
+    <div class="col-md-7">
+        <div class="card border-danger shadow-sm">
+            <div class="card-body">
+                <p class="card-text">
+                    Удалить меню <b>@Model.SeasonName</b>?
+                </p>
+                <p class="ink small mb-2">Срок действия: @Model.StartDate.ToString("dd.MM.yyyy") – @Model.EndDate.ToString("dd.MM.yyyy")</p>
+                <p class="ink small">
+                    Блюда, входившие только в это меню, вернутся в состояние «Доступно».
+                    Оформленные заказы не изменятся
+                </p>
+                <form method="post" asp-action="Delete">
+                    <input type="hidden" name="id" value="@Model.MenuId" />
+                    <button type="submit" class="btn btn-danger">Удалить</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Отмена</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

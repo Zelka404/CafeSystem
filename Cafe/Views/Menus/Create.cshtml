@@ -1,0 +1,40 @@
+@model MenuFormViewModel
+@{
+    ViewData["Title"] = "Новое сезонное меню";
+}
+<h1 class="h3 mb-1">Формирование меню на сезон</h1>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="SeasonName" class="form-label"></label>
+                        <input asp-for="SeasonName" class="form-control" placeholder="Зимнее меню 2026–2027" />
+                        <span asp-validation-for="SeasonName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="StartDate" class="form-label"></label>
+                        <input asp-for="StartDate" class="form-control" type="date"
+                               value="@Model.StartDate.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="StartDate" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="EndDate" class="form-label"></label>
+                        <input asp-for="EndDate" class="form-control" type="date"
+                               value="@Model.EndDate.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="EndDate" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Создать меню</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Отмена</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

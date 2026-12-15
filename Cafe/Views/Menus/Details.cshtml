@@ -1,0 +1,114 @@
+@model SeasonalMenu
+@{
+    ViewData["Title"] = Model.SeasonName;
+    var dishes = (List<Cafe.Models.Dish>)ViewBag.AvailableDishes;
+}
+<div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
+    <h1 class="h3 mb-0">@Model.SeasonName</h1>
+    @if (Model.IsActive)
+    {
+        <span class="badge text-bg-success">активно</span>
+    }
+    else
+    {
+        <span class="badge text-bg-light border">неактивно</span>
+    }
+    <span class="ink small">@Model.StartDate.ToString("dd.MM.yyyy") – @Model.EndDate.ToString("dd.MM.yyyy")</span>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">Позиции меню</h2>
+                @if (Model.Items.Count == 0)
+                {
+                    <p class="ink">Меню пусто – добавьте блюда из справочника</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm table-striped align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Блюдо</th>
+                                <th>Категория</th>
+                                <th class="text-end">Цена на сезон, ₽</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var i in Model.Items)
+                            {
+                                <tr>
+                                    <td>@i.Dish?.Name</td>
+                                    <td>@i.Dish?.Category</td>
+                                    <td class="text-end">@i.Price.ToString("N2")</td>
+                                    <td class="text-end">
+                                        <form method="post" asp-controller="Menus" asp-action="RemoveItem"
+                                              asp-route-itemId="@i.SeasonalMenuItemId">
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary">Исключить</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                        </table>
+                    </div>
+                }
+
+                <hr />
+                <h2 class="h6 card-title">Управление меню</h2>
+                <div class="d-flex flex-wrap gap-2">
+                    @if (Model.IsActive)
+                    {
+                        <form method="post" asp-action="Deactivate" asp-route-id="@Model.MenuId">
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Деактивировать</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form method="post" asp-action="Activate" asp-route-id="@Model.MenuId">
+                            <button type="submit" class="btn btn-success btn-sm">Активировать меню</button>
+                        </form>
+                    }
+                    <a asp-action="Delete" asp-route-id="@Model.MenuId" class="btn btn-outline-danger btn-sm">Удалить меню</a>
+                    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">К списку меню</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">Добавление блюда в меню</h2>
+                @if (dishes.Count == 0)
+                {
+                    <p class="ink">Нет доступных блюд. Состояние «Доступно» назначается в карточке блюда</p>
+                }
+                else
+                {
+                    <form method="post" asp-action="AddItem" asp-route-id="@Model.MenuId">
+                        <div class="mb-3">
+                            <label class="form-label" for="add-dish">Блюдо из справочника</label>
+                            <select id="add-dish" name="DishId" class="form-select">
+                                @foreach (var d in dishes)
+                                {
+                                    <option data-price="@d.BasePrice.ToString(System.Globalization.CultureInfo.InvariantCulture)" value="@d.DishId">@d.Name – @d.BasePrice.ToString("N2") ₽</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="add-price">Цена на сезон, ₽</label>
+                            <input id="add-price" name="Price" class="form-control" type="number" step="0.01" min="0.01"
+                                   value="@dishes[0].BasePrice.ToString("0.##").Replace(',', '.')" />
+                        </div>
+                        <button type="submit" class="btn btn-success">Добавить в меню</button>
+                    </form>
+                }
+                
+            </div>
+        </div>
+    </div>
+</div>

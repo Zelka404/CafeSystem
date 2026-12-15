@@ -1,0 +1,51 @@
+@model List<SeasonalMenu>
+@{
+    ViewData["Title"] = "Сезонные меню";
+}
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">Сезонные меню</h1>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">Сформировать меню</a>
+</div>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+    @foreach (var m in Model)
+    {
+        <div class="col">
+            <div class="card shadow-sm h-100 @(m.IsActive ? "border-success" : "")">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <h2 class="h5 card-title mb-0">@m.SeasonName</h2>
+                        @if (m.IsActive)
+                        {
+                            <span class="badge text-bg-success">активно</span>
+                        }
+                        else
+                        {
+                            <span class="badge text-bg-light border">неактивно</span>
+                        }
+                    </div>
+                    <p class="ink small mt-2 mb-1">@m.StartDate.ToString("dd.MM.yyyy") – @m.EndDate.ToString("dd.MM.yyyy")</p>
+                    <p class="mb-3"><b>@m.Items.Count</b> @(m.Items.Count % 10 == 1 && m.Items.Count != 11 ? "позиция" : (m.Items.Count % 10 >= 2 && m.Items.Count % 10 <= 4 && (m.Items.Count < 12 || m.Items.Count > 14) ? "позиции" : "позиций"))</p>
+
+                    <div class="d-flex flex-wrap gap-2 mt-auto">
+                        <a asp-action="Details" asp-route-id="@m.MenuId" class="btn btn-sm btn-primary">Состав меню</a>
+                        @if (m.IsActive)
+                        {
+                            <form method="post" asp-action="Deactivate" asp-route-id="@m.MenuId">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">Деактивировать</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <form method="post" asp-action="Activate" asp-route-id="@m.MenuId">
+                                <button type="submit" class="btn btn-sm btn-success">Активировать</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
