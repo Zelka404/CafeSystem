@@ -1,0 +1,10 @@
+.vs/
+.idea/
+[Bb]in/
+[Oo]bj/
+TestResults/
+*.db
+*.db-*
+*.user
+*.suo
+*.pubxml.user
