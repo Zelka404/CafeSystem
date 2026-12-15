@@ -1,0 +1,64 @@
+@inject Cafe.Data.StaffSetup Setup
+@model RegisterViewModel
+@{
+    var manager = User.IsInRole("Admin");
+    ViewData["Title"] = manager ? "Новый сотрудник" : "Регистрация";
+}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm mt-4">
+            <div class="card-body p-4">
+                <h1 class="h3 card-title text-center mb-4">@ViewData["Title"]</h1>
+                
+
+                <form asp-action="Register" method="post" asp-route-returnUrl="@ViewBag.ReturnUrl">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="FullName" class="form-label"></label>
+                        <input asp-for="FullName" class="form-control" autocomplete="name" />
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" placeholder="адрес e-mail" autocomplete="username" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label"></label>
+                        <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ConfirmPassword" class="form-label"></label>
+                        <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                    </div>
+
+                    @if (manager || Setup.Demo)
+                    {
+                        <div class="mb-3">
+                            <label asp-for="Role" class="form-label"></label>
+                            <select asp-for="Role" class="form-select">
+                                <option value="Cashier">Кассир</option>
+                                <option value="Admin">Администратор</option>
+                            </select>
+                        </div>
+                    }
+                    else if (Setup.Pending)
+                    {
+                        <div class="mb-3">
+                            <label asp-for="SetupCode" class="form-label"></label>
+                            <input asp-for="SetupCode" type="password" class="form-control" autocomplete="off" />
+                            <span asp-validation-for="SetupCode" class="text-danger"></span>
+                        </div>
+                    }
+                    <button type="submit" class="btn btn-primary w-100">@(manager ? "Добавить сотрудника" : "Зарегистрироваться")</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

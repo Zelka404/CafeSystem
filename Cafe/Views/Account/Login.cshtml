@@ -1,0 +1,47 @@
+@inject Cafe.Data.StaffSetup Setup
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Вход";
+}
+<div class="row justify-content-center">
+    <div class="col-md-5 col-lg-4">
+        <div class="card shadow-sm mt-4">
+            <div class="card-body p-4">
+                <h1 class="h3 card-title text-center mb-4">Вход для персонала</h1>
+                
+
+                <form asp-action="Login" method="post" asp-route-returnUrl="@ViewBag.ReturnUrl">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" placeholder="адрес e-mail" autocomplete="username" autofocus />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label"></label>
+                        <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input asp-for="RememberMe" class="form-check-input" />
+                        <label asp-for="RememberMe" class="form-check-label"></label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Войти</button>
+                </form>
+
+                @if (Setup.Demo)
+                {
+                    <div class="alert alert-light border small mt-3 mb-0">
+                        <p class="mb-1 fw-bold">Демо-учётные записи</p>
+                        <p class="mb-1">Администратор: <code>@BuildFlags.AdminEmail</code> / <code>@BuildFlags.AdminPassword</code></p>
+                        <p class="mb-0">Кассир: <code>@BuildFlags.CashierEmail</code> / <code>@BuildFlags.CashierPassword</code></p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
